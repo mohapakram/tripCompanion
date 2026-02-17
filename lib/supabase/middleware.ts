@@ -34,10 +34,23 @@ export async function updateSession(request: NextRequest) {
     }
   )
 
-  // Refresh session if expired - required for Server Components
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  let user: { id: string } | null = null
+
+  try {
+    if (process.env.NODE_ENV === 'development') {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession()
+      user = session?.user ?? null
+    } else {
+      const {
+        data: { user: authenticatedUser },
+      } = await supabase.auth.getUser()
+      user = authenticatedUser
+    }
+  } catch {
+    user = null
+  }
 
   // Protect routes
   if (
